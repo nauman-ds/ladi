@@ -19,8 +19,11 @@ def plot_ladi_timeseries(ts, baseline, figsize=(14, 4.5)):
     """
     fig, ax = plt.subplots(figsize=figsize)
 
-    for _, row in ts[ts['active']].iterrows():
-        ax.axvspan(row['ref_date'], row['date'], color='0.8', alpha=0.8, lw=0)
+    # Each band is as wide as the pair's temporal baseline and centred on its dot (secondary date)
+    for i, (_, row) in enumerate(ts[ts['active']].iterrows()):
+        half_width = (row['date'] - row['ref_date']) / 2
+        ax.axvspan(row['date'] - half_width, row['date'] + half_width, color='0.8', alpha=0.8, lw=0,
+                   label='Active period' if i == 0 else None)
 
     ax.plot(ts['date'], ts['ladi_ls'], 'o-', ms=3, lw=1, color='blue', label='LS LADI')
     ax.axhline(baseline['mu'], ls='--', color='blue', lw=1, label='NLS baseline')
@@ -32,7 +35,7 @@ def plot_ladi_timeseries(ts, baseline, figsize=(14, 4.5)):
 
     ax.set_xlabel('Date')
     ax.set_ylabel('LADI (LS, spatially averaged)')
-    ax.legend(ncol=5, fontsize=8, loc='upper center', bbox_to_anchor=(0.5, 1.15))
+    ax.legend(ncol=6,fontsize=8, loc='upper center', bbox_to_anchor=(0.5, 1.15))
     fig.autofmt_xdate()
     fig.tight_layout()
     return fig
