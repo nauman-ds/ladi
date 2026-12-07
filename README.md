@@ -52,14 +52,23 @@ results/           generated
 
 ## Installation
 
+Python 3.10 or newer is required. Python 3.12 is recommended, since the newest releases may not yet have `numba` or `rasterio` packages. If it is not installed, download it from [python.org](https://www.python.org/downloads/) and add it to your `PATH` (on Windows, tick "Add python.exe to PATH" in the installer). Open a new terminal afterwards and check with `python --version`.
+
 ```bash
-git clone <this repo>
-cd <this repo>
+git clone https://github.com/nauman-ds/ladi.git
+cd ladi
 pip install -e .
 pip install jupyter
 ```
 
-Python 3.10+ is required. `rasterio` and `geopandas` are easiest to install via conda-forge:
+If `pip` is not recognized, or it installs into a different Python from the one you use, run pip through Python instead:
+
+```bash
+python -m pip install -e .
+python -m pip install jupyter
+```
+
+`rasterio` and `geopandas` are easiest to install via conda-forge:
 
 ```bash
 conda create -n ladi -c conda-forge python=3.12 rasterio geopandas pyogrio numba matplotlib pandas jupyter
@@ -95,13 +104,13 @@ data/
 
 **To reproduce the paper (Lohar Gali):** download the archive from [Google Drive](https://drive.google.com/drive/folders/1BrrwPRq_cF2o1L19HylOQ1La7djaulyq?usp=sharing) and place the pair folders in `data/interferograms/`.
 
-The data are 90 Sentinel-1 ascending-track burst interferograms (2023-2025) with a 12-day temporal baseline, processed to about 20 m pixels with 5 range looks and 1 azimuth look.
+The data are 90 Sentinel-1 ascending-track burst interferograms (2023-2025) with a 12-day temporal baseline, processed to about 20 m pixels with 5 range looks and 1 azimuth look. Check that you have all 90 pair folders before running the notebooks.
 
 **For your own site:** see [Using your own site](#using-your-own-site).
 
 ### 2. COP-30 DEM
 
-Download one Copernicus GLO-30 DEM GeoTIFF from [OpenTopography](https://opentopography.org/) (Global DEMs, Copernicus GLO-30; a free account may be required) and save it as `data/cop30_dem.tif`.
+You can find the DEM file in the same drive link in the COP 30 DEM folder. It will need to be saved in the data directory as `data/cop30_dem.tif`. You can Download the Copernicus GLO-30 DEM GeoTIFF from [OpenTopography](https://portal.opentopography.org/raster?opentopoID=OTSDEM.032021.4326.3) (Global DEMs, Copernicus GLO-30; a free account may be required) for any area of your choice.
 
 Requirements:
 
@@ -135,7 +144,7 @@ So **the NLS is every cell of the AOI grid that lies outside the landslide polyg
 
 Details:
 
-- **Default for Lohar Gali:** `AOI_WKT` is the box 73.4387-73.4445°E, 34.3412-34.3447°N (about 0.6 km × 0.4 km) around the landslide, so the NLS is the strip of stable ground around it inside that box.
+- **Default for Lohar Gali:** `AOI_WKT` is the box 73.4359-73.4497°E, 34.3355-34.3479°N (about 1.3 km × 1.4 km) containing the landslide, so the NLS is the ground around it inside that box.
 - **Excluded cells:** Cells with NaN sensitivity (slope flatter than `MIN_SLOPE`) or NaN coherence are dropped from both the LS and NLS averages. Shadow and layover cells have sensitivity 0, hence LADI 0, and are included. The number of cells used for every pair is saved in the `n_ls` and `n_nls` columns of `results/ladi_timeseries.csv`.
 - **Use a rectangle for the AOI,** as in the default. The clip keeps only cells whose centers are inside the polygon and fills the rest of its bounding window with nodata. With a non-rectangular polygon, those filled cells would be counted as NLS.
 - **Edge cells:** The 3×3 slope kernel is not defined on the outermost ring of the clipped grid, so those cells always have NaN sensitivity and never contribute. Make the AOI slightly larger than the area you want to use.
@@ -159,6 +168,8 @@ Details:
 4. Run **`02_ladi_timeseries.ipynb`**. It computes LADI, the LS and NLS series, the detection threshold and the active windows, and saves the results.
 
 To verify the paper, compare the printed NLS baseline and detection threshold, and the saved figure, with Fig. 3 of the paper.
+
+**Expected result for Lohar Gali:** an NLS baseline of about 0.46 and a detection threshold (μ + 2σ) of about 0.66.
 
 ## Outputs
 
@@ -203,7 +214,7 @@ The date of a pair in the time series is its secondary date.
 
 ## Using your own site
 
-1. **Interferograms.** Search [ASF Search](https://search.asf.alaska.edu/) for your AOI. The Lohar Gali search with the filters used in the paper is: <ASF_SEARCH_URL>. Use Sentinel-1 burst InSAR products, one track and direction, and a fixed temporal baseline (the paper uses 12 days). Download the products and unzip each one into its own folder under `data/interferograms/`, named as in [Final folder layout](#final-folder-layout). Each folder needs the heading metadata (`.txt`), the coherence (`_corr.tif`) and the look-vector theta (`_lv_theta.tif`).
+1. **Interferograms.** Search [ASF Search](https://search.asf.alaska.edu/) for your AOI. The Lohar Gali search with the filters used in the paper is: [Lohar Gali InSAR burst pairs with 12-day baseline](https://search.asf.alaska.edu/#/?searchType=SBAS%20Search&master=S1_212846_IW2_20230110T130532_VV_8358-BURST&listSearchType=Scene&resultsLoaded=true&granule=S1_212846_IW2_20141024T130446_VV_36DF-BURST&dataset=SENTINEL-1%20BURSTS&perp=0to800&temporal=1to12&start=2022-12-31T19:00:00Z&end=2025-12-31T23:59:59Z&selectedPair=S1_212846_IW2_20230110T130532_VV_8358-BURST,S1_212846_IW2_20230122T130532_VV_3C4A-BURST). Use Sentinel-1 burst InSAR products, one track and direction, and a fixed temporal baseline (the paper uses 12 days). The search can also return pairs shorter than 12 days, so keep only the 12-day pairs. Add the selected pairs to the On Demand queue and submit them for InSAR processing with ASF HyP3, using **5×1 looks** (5 range, 1 azimuth) as in the paper. This needs a free NASA Earthdata account. When the jobs have finished, download the products and unzip each one into its own folder under `data/interferograms/`, named as in [Final folder layout](#final-folder-layout). Each folder needs the heading metadata (`.txt`), the coherence (`_corr.tif`) and the look-vector theta (`_lv_theta.tif`). The scene selection is subjective and you should look up the burst pairs with full temporal connectivity using geographic search. Still, the selection of the orbit requires prior knowledge of sensitivity. 
 2. **DEM.** Download the Copernicus GLO-30 DEM covering your AOI from OpenTopography as described above.
 3. **Landslide polygons.** Provide a shapefile (with `.prj`) of the landslide area and point `INVENTORY_SHP` to it.
 4. **Configure.** Edit `ladi/config.py`:
@@ -264,6 +275,12 @@ Equations referred to above are those of the paper: sensitivity in Eqs. 1-7, coh
 }
 ```
 
+## Contact
+
+For questions about the code or data, contact Muhammad Nauman Arshad at <naumanmirza96@gmail.com>.
+
 ## License
 
-<License>
+The code is released under the MIT License (see [LICENSE](LICENSE)). If you use it, please cite the paper above.
+
+The data keep their own terms. The interferograms contain modified Copernicus Sentinel data (2023-2025), processed by ASF HyP3. The DEM is the Copernicus GLO-30 DEM.

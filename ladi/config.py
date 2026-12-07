@@ -22,8 +22,7 @@ LANDSLIDE_MASK = DATA_DIR / "landslide_mask.tif"  # 1 = LS, 0 = non-LS (NLS)
 # Choose the AOI (and hence the NLS region) from site knowledge: it should be close to the
 # landslide and have comparable terrain, land cover and decorrelation drivers.
 # For Lohar Gali it was chosen from field visits and drone imagery.
-AOI_WKT = "POLYGON((73.4387 34.3412, 73.4445 34.3412, 73.4445 34.3447, 73.4387 34.3447, 73.4387 34.3412))"
-
+AOI_WKT = "POLYGON((73.43593238 34.33549280, 73.44968599 34.33549280, 73.44968599 34.34788572, 73.43593238 34.34788572, 73.43593238 34.33549280))"
 # Sensitivity (van Natijne et al., 2022): pixels flatter than this are excluded [rad, ~10 deg]
 MIN_SLOPE = 0.17
 

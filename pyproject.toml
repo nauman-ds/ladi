@@ -6,6 +6,11 @@ build-backend = "setuptools.build_meta"
 name = "ladi"
 version = "0.1.0"
 description = "LADI: Landslide Activity Detection Index based on InSAR coherence and sensitivity"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "Muhammad Nauman Arshad", email = "naumanmirza96@gmail.com" },
+]
 requires-python = ">=3.10"
 dependencies = [
     "numpy",
