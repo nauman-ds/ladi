@@ -1,0 +1,12 @@
+__pycache__/
+.ipynb_checkpoints/
+*.egg-info/
+*.aux.xml
+
+# Downloaded or generated data (the inventory is committed)
+data/*
+!data/inventory/
+results/
+
+# Paper PDF (copyrighted)
+LADI_Landslide_Activity_Detection_Index_Based_on_InSAR_Coherence_and_Sensitivity.pdf
